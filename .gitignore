@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Data cache (regenerated on fetch)
+.data/
+*.parquet
+
+# Env / secrets
+.env
+.env.*
+
+# Working/extract artifacts
+extracted/
+*.zip
+
+# OS / editor
+.DS_Store
+__MACOSX/
+.idea/
+.vscode/

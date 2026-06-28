@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Backtesting Studio</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Plotly JS CDN for high performance financial plotting -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i data-lucide="activity" class="logo-icon"></i>
+                <div class="logo-text">
+                    <h1>Antigravity</h1>
+                    <span>BACKTEST STUDIO</span>
+                </div>
+            </div>
+            
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </button>
+                <button class="nav-btn" data-tab="strategy-studio">
+                    <i data-lucide="code-2"></i> Strategy Studio
+                </button>
+                <button class="nav-btn" data-tab="data-manager">
+                    <i data-lucide="database"></i> Data Manager
+                </button>
+                <button class="nav-btn" data-tab="documentation">
+                    <i data-lucide="book-open"></i> Docs & Reference
+                </button>
+                <button class="nav-btn" data-tab="settings">
+                    <i data-lucide="settings"></i> Settings
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator online">
+                    <span class="dot"></span> Backend Active
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Display Panel -->
+        <main class="main-content">
+            
+            <!-- Tab: Dashboard -->
+            <section id="dashboard" class="tab-panel active">
+                <header class="panel-header">
+                    <div>
+                        <h2>Performance Dashboard</h2>
+                        <p>Analyze strategy returns, risk metrics, and matched trades.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary btn-run-backtest">
+                            <i data-lucide="play-circle"></i> Run Backtest
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Cards Grid of KPI Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card glow-cyan">
+                        <div class="card-header">
+                            <span>TOTAL RETURN</span>
+                            <i data-lucide="percent" class="text-cyan"></i>
+                        </div>
+                        <div class="card-value" id="val-total-return">0.00%</div>
+                    </div>
+                    <div class="metric-card glow-emerald">
+                        <div class="card-header">
+                            <span>CAGR</span>
+                            <i data-lucide="trending-up" class="text-emerald"></i>
+                        </div>
+                        <div class="card-value" id="val-cagr">0.00%</div>
+                    </div>
+                    <div class="metric-card glow-indigo">
+                        <div class="card-header">
+                            <span>SHARPE RATIO</span>
+                            <i data-lucide="activity" class="text-indigo"></i>
+                        </div>
+                        <div class="card-value" id="val-sharpe">0.00</div>
+                    </div>
+                    <div class="metric-card glow-violet">
+                        <div class="card-header">
+                            <span>SORTINO</span>
+                            <i data-lucide="shield-check" class="text-violet"></i>
+                        </div>
+                        <div class="card-value" id="val-sortino">0.00</div>
+                    </div>
+                    <div class="metric-card glow-rose">
+                        <div class="card-header">
+                            <span>MAX DRAWDOWN</span>
+                            <i data-lucide="arrow-down-right" class="text-rose"></i>
+                        </div>
+                        <div class="card-value" id="val-max-dd">0.00%</div>
+                    </div>
+                    <div class="metric-card glow-amber">
+                        <div class="card-header">
+                            <span>CALMAR RATIO</span>
+                            <i data-lucide="scale" class="text-amber"></i>
+                        </div>
+                        <div class="card-value" id="val-calmar">0.00</div>
+                    </div>
+                    <div class="metric-card glow-teal">
+                        <div class="card-header">
+                            <span>WIN RATE</span>
+                            <i data-lucide="award" class="text-teal"></i>
+                        </div>
+                        <div class="card-value" id="val-win-rate">0.00%</div>
+                    </div>
+                    <div class="metric-card glow-blue">
+                        <div class="card-header">
+                            <span>PROFIT FACTOR</span>
+                            <i data-lucide="coins" class="text-blue"></i>
+                        </div>
+                        <div class="card-value" id="val-profit-factor">0.00</div>
+                    </div>
+                </div>
+
+                <!-- Main Chart Wrapper -->
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-chart="equity">Equity Curve</button>
+                            <button class="chart-tab" data-chart="drawdown">Drawdowns</button>
+                            <button class="chart-tab" data-chart="candlestick">Candlestick & Trades</button>
+                        </div>
+                        <div class="asset-selector-wrap" style="display: none;">
+                            <select id="candlestick-asset-picker" class="input-select"></select>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-container">
+                        <div id="plotly-chart" class="chart-div"></div>
+                        <div id="chart-placeholder" class="chart-placeholder">
+                            <i data-lucide="line-chart" class="placeholder-icon"></i>
+                            <p>No backtest data. Load data and click 'Run Backtest' to view curves.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trades Log & Logs Panel -->
+                <div class="double-column">
+                    <!-- Left: Completed Trades Log -->
+                    <div class="card table-card flex-2">
+                        <div class="card-title-bar">
+                            <h3>Matched Trade Ledger</h3>
+                            <span class="tag" id="val-n-trades">0 Trades</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="trades-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Side</th>
+                                        <th>Qty</th>
+                                        <th>Entry Price</th>
+                                        <th>Exit Price</th>
+                                        <th>Net P&L</th>
+                                        <th>Return</th>
+                                        <th>Exit Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="empty-row"><td colspan="8">No trades recorded for this run.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Execution Engine Logs -->
+                    <div class="card terminal-card flex-1">
+                        <div class="card-title-bar">
+                            <h3>Engine Execution Terminal</h3>
+                            <button class="btn-clear-terminal" title="Clear console"><i data-lucide="trash-2"></i></button>
+                        </div>
+                        <div class="terminal-body" id="terminal-output">
+                            <div class="terminal-line system">[SYSTEM] Ready for deployment. Select or generate a trading strategy to run a simulation.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Strategy Studio -->
+            <section id="strategy-studio" class="tab-panel">
+                <header class="panel-header">
+                    <div>
+                        <h2>Strategy Studio & AI Developer</h2>
+                        <p>Generate strategy code from plain English or YouTube tutorials, adjust settings, and inspect security/logic safety.</p>
+                    </div>
+                </header>
+
+                <div class="double-column">
+                    
+                    <!-- Left Column: Strategy Creation Details -->
+                    <div class="column-left flex-1" style="display: flex; flex-direction: column; gap: 20px;">
+                        
+                        <!-- AI Settings Card -->
+                        <div class="card glass-card">
+                            <div class="card-title-bar">
+                                <h3>AI Connection Config</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label>AI Platform Provider</label>
+                                    <select id="ai-provider" class="input-select">
+                                        <option value="gemini">Google Gemini 2.5 Flash</option>
+                                        <option value="openai">OpenAI GPT-4o</option>
+                                        <option value="claude">Anthropic Claude (Sonnet 4.6)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group flex-2">
+                                    <label>API Key <span class="subtext">(Stored locally in browser)</span></label>
+                                    <input type="password" id="ai-api-key" placeholder="Enter provider API Key..." class="input-text">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- YouTube Transcript Extractor Card -->
+                        <div class="card glass-card">
+                            <div class="card-title-bar">
+                                <h3>Extract Strategy from YouTube</h3>
+                            </div>
+                            <div class="form-group">
+                                <label>Paste Video URL</label>
+                                <div class="input-button-group">
+                                    <input type="text" id="yt-url" placeholder="https://www.youtube.com/watch?v=..." class="input-text">
+                                    <button class="btn btn-secondary" id="btn-fetch-yt">
+                                        <i data-lucide="youtube"></i> Extract Transcript
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="progress-bar-wrap" id="yt-progress" style="display: none;">
+                                <div class="progress-spinner"></div>
+                                <span>Fetching transcription text from YouTube servers...</span>
+                            </div>
+                        </div>
+
+                        <!-- English AI Generation Prompt -->
+                        <div class="card glass-card flex-1">
+                            <div class="card-title-bar">
+                                <h3>Strategy Designer Prompt</h3>
+                            </div>
+                            <div class="form-group flex-grow">
+                                <label>Trading Idea / Description</label>
+                                <textarea id="strategy-prompt" placeholder="Example: Buy RELIANCE and INFY when the 14-period RSI drops below 30 (oversold) and sell when it crosses above 70 (overbought). Allocate ~30% of capital per position..." class="input-textarea flex-grow"></textarea>
+                            </div>
+                            <button class="btn btn-primary" id="btn-generate-strategy">
+                                <i data-lucide="sparkles"></i> Translate to Python Strategy
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Code Editor & Validation -->
+                    <div class="column-right flex-2" style="display: flex; flex-direction: column; gap: 20px;">
+                        
+                        <!-- Python Code Script Card -->
+                        <div class="card editor-card">
+                            <div class="card-title-bar">
+                                <h3>Strategy Code Workspace</h3>
+                                <div class="editor-actions">
+                                    <button class="btn btn-secondary btn-run-backtest">
+                                        <i data-lucide="play"></i> Run Strategy
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="editor-container">
+                                <textarea id="code-editor" class="code-area" spellcheck="false"></textarea>
+                            </div>
+                            <!-- Static AST Linter Alert Panel -->
+                            <div id="linter-panel" class="linter-alert-panel" style="display: none;">
+                                <div class="linter-header">
+                                    <i data-lucide="alert-triangle" class="text-rose"></i>
+                                    <span>Engine Security & Look-Ahead Verification Alert</span>
+                                </div>
+                                <ul id="linter-errors" class="linter-error-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Critique Output -->
+                <div class="card critique-card glow-violet" id="critique-section" style="display: none;">
+                    <div class="card-title-bar">
+                        <h3>AI Portfolio Risk & Optimization Critique</h3>
+                        <span class="tag tag-violet">LLM Analysis</span>
+                    </div>
+                    <div class="critique-body" id="critique-text">
+                        Processing critique feedback...
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Data Ingestion Manager -->
+            <section id="data-manager" class="tab-panel">
+                <header class="panel-header">
+                    <div>
+                        <h2>Data Ingestion Manager</h2>
+                        <p>Fetch stock or cryptocurrency bar history, audit data streams for errors, and verify local Parquet file integrity.</p>
+                    </div>
+                </header>
+
+                <div class="double-column">
+                    <!-- Left: Fetch Data Form -->
+                    <div class="card glass-card flex-1">
+                        <div class="card-title-bar">
+                            <h3>Download Historical Datasets</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>Data Provider Source</label>
+                            <select id="data-source" class="input-select">
+                                <option value="yfinance">Yahoo Finance (NSE/BSE/Global daily, Free)</option>
+                                <option value="dhan">Dhan HQ Broker (Daily/Intraday, API Key required)</option>
+                            </select>
+                        </div>
+
+                        <!-- Dhanhq credentials subset -->
+                        <div id="dhan-creds-wrap" class="creds-wrapper" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label>Dhan Client ID</label>
+                                    <input type="text" id="dhan-client-id" placeholder="Client ID..." class="input-text">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label>Dhan Access Token</label>
+                                    <input type="password" id="dhan-access-token" placeholder="Dhan token..." class="input-text">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Asset Symbol / Ticker</label>
+                            <input type="text" id="data-symbol" placeholder="e.g. RELIANCE, INFY, TCS (NSE auto .NS), RELIANCE.BO, or 1333 (Dhan security id)" class="input-text">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label>Start Date</label>
+                                <input type="date" id="data-start" class="input-text" value="2024-01-01">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label>End Date</label>
+                                <input type="date" id="data-end" class="input-text" value="2024-12-31">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" id="btn-fetch-data">
+                            <i data-lucide="download-cloud"></i> Ingest & Cache Dataset
+                        </button>
+                    </div>
+
+                    <!-- Right: Datasets list & audits -->
+                    <div class="card table-card flex-2">
+                        <div class="card-title-bar">
+                            <h3>Local Parquet Cache Inventory</h3>
+                            <button class="btn btn-secondary btn-sm" id="btn-refresh-cache">
+                                <i data-lucide="refresh-cw"></i> Refresh Cache List
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="cache-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Source</th>
+                                        <th>Candle Count</th>
+                                        <th>Time Span</th>
+                                        <th>Audit Status</th>
+                                        <th>Filename</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="empty-row"><td colspan="6">Loading parquet cache inventory...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Settings -->
+            <section id="settings" class="tab-panel">
+                <header class="panel-header">
+                    <div>
+                        <h2>Engine & Backtest Configurations</h2>
+                        <p>Configure trading capital, commission tiers, and execution parameters globally.</p>
+                    </div>
+                </header>
+
+                <div class="card glass-card" style="max-width: 800px;">
+                    <div class="card-title-bar">
+                        <h3>Capital & Fee Configuration</h3>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label>Starting Capital (Cash)</label>
+                            <input type="number" id="cfg-capital" class="input-text" value="100000">
+                        </div>
+                        <div class="form-group flex-1">
+                            <label>Account Currency</label>
+                            <select id="cfg-currency" class="input-select">
+                                <option value="INR">₹ Indian Rupee (INR)</option>
+                                <option value="USD">$ US Dollar (USD)</option>
+                            </select>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label>Slippage Drag (Basis Points)</label>
+                            <input type="number" id="cfg-slippage" class="input-text" value="5.0" step="0.5">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label>Product Type <span class="subtext">(drives costs &amp; shorting)</span></label>
+                            <select id="cfg-product-type" class="input-select">
+                                <option value="EQUITY_DELIVERY">Equity Delivery / CNC (long-only)</option>
+                                <option value="EQUITY_INTRADAY">Equity Intraday / MIS (long &amp; short)</option>
+                                <option value="FUTURES">Futures (long &amp; short)</option>
+                                <option value="OPTIONS">Options (charges on premium)</option>
+                            </select>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label>Broker Commission Model</label>
+                            <select id="cfg-commission-model" class="input-select">
+                                <option value="india">India — full NSE/BSE statutory stack</option>
+                                <option value="percentage">Percentage of Notional (Crypto/FX)</option>
+                                <option value="tiered_ibkr">Interactive Brokers Tiered (US Equities)</option>
+                                <option value="fixed">Fixed fee per fill</option>
+                                <option value="zero">Zero costs (idealised)</option>
+                            </select>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label>Commission Value <span class="subtext">(percentage/fixed only; ignored for India)</span></label>
+                            <input type="number" id="cfg-commission-value" class="input-text" value="0.0005" step="0.0001">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <button class="btn btn-primary" id="btn-save-settings">
+                            <i data-lucide="save"></i> Save Global Configurations
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Documentation -->
+            <section id="documentation" class="tab-panel">
+                <header class="panel-header">
+                    <div>
+                        <h2>Developer Reference Guide</h2>
+                        <p>Learn the APIs, class specifications, and coding rules that guide our AI backtesting engine.</p>
+                    </div>
+                </header>
+
+                <div class="card glass-card documentation-doc">
+                    <h3>Subclassing Strategy</h3>
+                    <p>Every trading algorithm must subclass the `Strategy` base class and override `on_bar(ctx: Context) -> List[Signal]`.</p>
+                    
+                    <pre class="code-block">
+class MyMovingAverageCrossover(Strategy):
+    def __init__(self, **params):
+        super().__init__()
+        self.fast_ma = params.get("fast", 10)
+        self.slow_ma = params.get("slow", 30)
+
+    def on_bar(self, ctx: Context) -> List[Signal]:
+        signals = []
+        for symbol, df in ctx.historical_data.items():
+            if len(df) < self.slow_ma:
+                continue
+            
+            closes = df['close']
+            fast_val = closes.rolling(self.fast_ma).mean().iloc[-1]
+            slow_val = closes.rolling(self.slow_ma).mean().iloc[-1]
+            prev_fast = closes.rolling(self.fast_ma).mean().iloc[-2]
+            prev_slow = closes.rolling(self.slow_ma).mean().iloc[-2]
+
+            # Buy crossover signal
+            if prev_fast <= prev_slow and fast_val > slow_val:
+                # Target weight 1.0 translates to buying 100% of cash balance
+                signals.append(Signal(symbol=symbol, target_weight=1.0))
+            
+            # Sell cross-under signal
+            elif prev_fast >= prev_slow and fast_val < slow_val:
+                # Target shares 0 liquidates the asset position
+                signals.append(Signal(symbol=symbol, target_shares=0))
+
+        return signals</pre>
+
+                    <h3>Look-Ahead Bias Constraints</h3>
+                    <p>In quantitative trading, a **look-ahead bias** occurs when signals utilize future data that was not yet knowable. This engine eliminates this bias through two guarantees:</p>
+                    <ul>
+                        <li><strong>Chronological Event Loop:</strong> Time moves forward bar-by-bar. Decision logic computed on bar `t` executes orders against the open price of bar `t+1`.</li>
+                        <li><strong>Dynamic History Slicing:</strong> The Pandas DataFrames inside `ctx.historical_data` are dynamically sliced at each step. You cannot see indices beyond `df.iloc[-1]` (which is the current candle close).</li>
+                    </ul>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Main Client JS Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
